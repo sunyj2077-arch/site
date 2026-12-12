@@ -1,112 +1,119 @@
-<!doctype html>
-<html lang="zh-CN">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>毕业不散场 · TripTogether</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>毕业不散场 · TripTogether</title>
 <style>
-*{box-sizing:border-box} body{margin:0;background:#faf8f3;color:#172e2a;font:16px/1.6 system-ui,sans-serif}header{background:#fff;position:sticky;top:0;z-index:2;border-bottom:1px solid #e6e9e4}.wrap{width:min(1120px,calc(100% - 40px));margin:auto}header .wrap{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:850;color:#0d756b}.brand small{color:#49615a;margin-left:6px}nav{display:flex;gap:18px}a{color:inherit;text-decoration:none}nav a{font-size:14px;font-weight:700}.hero{margin-top:28px;min-height:340px;border-radius:26px;background:linear-gradient(90deg,#103e36eb,#124a3b5c),url('https://cdn.chinasurvival.com/images/city-guides/dali/dali_hero.webp') center 45%/cover,#226b5c;display:grid;align-items:center;padding:clamp(26px,6vw,72px);color:white}.hero h1{font-size:clamp(34px,6.5vw,68px);margin:4px 0 12px;line-height:1.13;letter-spacing:-.04em}.hero p{margin:0 0 20px;color:#e0f5e9}.eyebrow{font-size:14px;font-weight:800;letter-spacing:.16em;color:#b4f5cf}.button,button{background:#0d9488;border:0;color:#fff;border-radius:11px;padding:10px 17px;cursor:pointer;font:inherit;font-weight:750;display:inline-block}.hero .button{background:#f0fff6;color:#126956}.section{padding:36px 0 16px;scroll-margin-top:75px}.section h2{margin:0;font-size:30px}.section p{margin:3px 0 20px;color:#52665e}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:16px}.card{background:#fff;border:1px solid #e9ebe5;border-radius:17px;overflow:hidden;box-shadow:0 4px 20px #133d2d09;transition:transform .2s}.card:hover{transform:translateY(-4px)}.shot{height:150px;background:linear-gradient(135deg,#159688,#214a43);position:relative}.shot img{width:100%;height:100%;object-fit:cover}.shot span{position:absolute;left:12px;bottom:10px;background:#fff;color:#076e60;border-radius:30px;padding:3px 10px;font-size:13px;font-weight:800}.info{padding:15px}.info h3{margin:0 0 5px;font-size:19px}.meta{color:#50665d;font-size:14px}.price{font-size:23px;font-weight:850;color:#0b8076}.bottom{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:10px}button:disabled{background:#e1f1e8;color:#126956;cursor:default}footer{color:#52665e;padding:24px 0 28px;font-size:14px}@media(max-width:580px){.brand small{display:none}nav{gap:10px}.wrap{width:calc(100% - 24px)}.hero{min-height:300px}}
-form,.day{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:12px 0}form label,.day label{display:grid;gap:3px;font-size:14px}input,select{max-width:100%;min-height:40px;padding:7px 9px;border:1px solid #bed2c8;border-radius:8px;background:white;color:inherit;font:inherit}input[type=checkbox]{min-height:0}input[type=number]{width:130px}fieldset{border:1px solid #bed2c8;border-radius:8px}fieldset label{display:inline}details{margin:12px 0 20px}summary{cursor:pointer;color:#08766b;font-weight:750}.panel{background:white;border:1px solid #e2eae4;padding:14px 16px;border-radius:14px;margin:10px 0}.panel p{margin:5px 0}.panel h3{margin:3px 0}.day{align-items:center}@media(max-width:620px){header .wrap{flex-wrap:wrap;padding:10px 0;justify-content:center}nav{width:100%;justify-content:center}.section{scroll-margin-top:100px}}</style>
-<header><div class="wrap"><a class="brand" href="#">毕业不散场 <small>TripTogether</small></a><nav><a href="#groups">拼团广场</a><a href="#mine">我的旅行</a><a href="#plan">行程规划</a><a href="#ledger">AA 账本</a></nav></div></header>
-<main class="wrap">
-<section class="hero"><div><div class="eyebrow">毕业旅行 · 寻找同行伙伴</div><h1>毕业不散场，<br>一起去远方。</h1><p>把毕业照之后的日子，变成值得回忆的旅程。</p><a class="button" href="#groups">探索旅行团</a></div></section>
-<section id="groups" class="section"><h2>拼团广场</h2><p>从苍山洱海到海滨街巷，挑一段想一起走的旅程。</p><div class="grid" id="cards"></div></section>
-<section id="mine" class="section"><h2>我的旅行</h2><p id="joined" aria-live="polite">加入旅行团后，你的目的地会出现在这里。</p></section>
-<section class="section" id="plan"><h2>行程规划</h2><p>模板推荐 · 费用为人均估算，包含当地住宿、餐饮与交通。</p><form id="generate"></form><div id="days"></div><button id="add-day">添加一天</button></section>
-<section class="section" id="ledger"><h2>AA 旅行账本</h2><p>记录垫付与分摊，查看结算建议。</p><form id="expense"></form><div id="balances"></div></section>
-<footer>毕业不散场 · TripTogether ｜ 本地交互原型 · 演示用户「小满」</footer>
-</main>
+:root{--ink:#17392f;--green:#087d6e;--mint:#e4f1e9;--cream:#faf8f1;--line:#e1e7dd;--muted:#52695f;--orange:#fae2c8}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.55 system-ui,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;padding:.58em .95em;border:1px solid transparent;border-radius:9px;background:var(--green);color:white;font-weight:670;transition:background .18s,transform .18s}button:hover{transform:translateY(-1px);background:#096657}button:disabled{opacity:.55;cursor:default;transform:none}button.light{background:var(--mint);color:var(--ink)}button.light:hover{background:#d0e7da}button.plain{background:transparent;color:var(--ink);border-color:var(--line)}a{color:inherit;text-decoration:none}header{position:sticky;top:0;z-index:3;background:#fcfcf7;border-bottom:1px solid var(--line)}nav,.wrap{max-width:1220px;margin:auto;padding:0 24px}nav{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:12px}nav .links{display:flex;gap:18px;font-weight:650}.brand{font-size:21px;font-weight:850}.brand small,small,.muted{color:var(--muted)}.brand small{display:block;font-size:11px;letter-spacing:.12em}.hero,.cover{border-radius:20px;overflow:hidden;background-color:#224b3b;background-size:cover;background-position:center;color:white;padding:clamp(24px,6vw,76px);margin:24px 0}.hero{min-height:430px;display:grid;align-items:center}.hero h1{font-size:clamp(44px,7vw,85px);line-height:1.03;letter-spacing:-.065em;margin:10px 0}.hero p,.cover p{color:#e5f4ec}.hero .light{background:#f7fff8}.eyebrow{font-weight:750;letter-spacing:.16em;color:#e9d2aa;font-size:13px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}.filters,form{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.filters{margin:18px 0 24px}.filters label,form>label{display:grid;gap:4px;font-size:14px;font-weight:620}input,select,textarea{min-width:0;max-width:100%;border:1px solid #c9d8ce;background:#fff;border-radius:8px;padding:8px;color:var(--ink)}textarea{resize:vertical}fieldset{border:1px solid var(--line);border-radius:10px}input[type=checkbox]{accent-color:var(--green)}h2{font-size:clamp(25px,4vw,38px);letter-spacing:-.035em;margin:24px 0 10px}h3{margin:5px 0 8px}p{margin:7px 0 14px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden}.card{transition:transform .2s}.card:hover{transform:translateY(-3px)}.card>img,.place>img{height:180px;width:100%;object-fit:cover;display:block;background:#dce9e1}.body,.panel{padding:16px}.price{color:var(--green);font-size:23px;font-weight:820}.pill{display:inline-block;font-size:13px;font-weight:700;background:var(--mint);padding:3px 9px;border-radius:30px;color:var(--ink)}.warm{background:var(--orange)}.avatar{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#d9e9df;color:#184837;border:2px solid #fff;font-size:13px;font-weight:800}.avatar:nth-child(2n){background:#f5ddc4}.avatar:nth-child(3n){background:#e2e7f2}.avatars span+span{margin-left:-5px}.stack{display:grid;gap:13px}.cover h1{font-size:clamp(30px,6vw,60px);margin:8px 0}.workspace{display:grid;grid-template-columns:190px minmax(0,1fr);gap:24px}.side{display:grid;gap:5px;align-content:start}.side a,.date-nav a{padding:11px;border-radius:8px;font-weight:670}.side a[aria-current],.date-nav a[aria-current]{background:var(--mint);color:#086457}.workspace h2{margin-top:0}.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px 0}.steps div{border-top:4px solid var(--line);padding-top:8px;font-size:14px}.steps .done{border-color:var(--green)}.steps .active{border-color:#d89854;font-weight:750}.steps small{display:block}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.itinerary{display:grid;grid-template-columns:108px minmax(0,1fr);gap:16px}.date-nav{display:grid;gap:6px;align-content:start}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}.stats strong{display:block;font-size:22px}.line{padding:9px 0;border-bottom:1px solid var(--line)}progress{width:100%;height:12px;accent-color:var(--green)}footer{padding:34px 0;color:var(--muted);font-size:14px}dialog{max-width:min(630px,calc(100% - 22px));width:630px;max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:18px;padding:22px;color:var(--ink)}dialog::backdrop{background:#0c2b24a0}dialog form>label{flex:1 1 170px}dialog form fieldset{width:100%}#notice{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);z-index:6;background:#183c30;color:white;padding:10px 15px;border-radius:9px}#notice:empty{display:none}@media(max-width:920px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){nav,.wrap{padding:0 12px}nav{min-height:60px}.brand{font-size:16px}nav .links{font-size:13px;gap:9px}.hero{min-height:340px}.grid,.two,.workspace,.itinerary{grid-template-columns:1fr}.side,.date-nav{display:flex;overflow:auto;white-space:nowrap}.steps{grid-template-columns:repeat(3,1fr)}.filters input{width:100%}.filters label{flex:1 1 130px}}
+</style>
+<header><nav><a class="brand" href="#discover">毕业不散场 <small>TRIPTOGETHER</small></a><div class="links"><a href="#discover">发现旅行</a><a href="#mine">我的旅行</a><a href="#profile">个人中心</a></div></nav></header>
+<main class="wrap" id="app"></main><dialog id="modal"></dialog><div id="notice" role="status"></div>
 <script>
-const trips=[
-['大理','苍山洱海慢旅行','06.20 – 06.24',1800,3,6,'https://cdn.chinasurvival.com/images/city-guides/dali/dali_hero.webp'],
-['青岛','去海边拍毕业照','06.22 – 06.25',1450,4,6,'https://dimg04.c-ctrip.com/images/0100l120006zch39dAC04_W_640_400_Q90.jpg?proc=autoorient'],
-['厦门','岛屿漫步与落日','06.25 – 06.28',1680,2,5,'https://images5.aoyou.com/productlist/201808/8vz68x06164914.jpg'],
-['长沙','从早吃到晚','06.27 – 06.30',1260,5,8,'https://images.trvl-media.com/place/922/4703c450-9603-4141-9363-12d4489457dc.jpg']
+const $=id=>document.getElementById(id);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const styles=['自然风光','美食','海边度假','城市漫游','摄影打卡','户外探索'];
+const catalog=[
+ ['dali','大理','大理毕业旅行',5,1800,0,'https://cdn.chinasurvival.com/images/city-guides/dali/dali_hero.webp'],
+ ['qingdao','青岛','青岛海边计划',4,1200,2,'https://dimg04.c-ctrip.com/images/0100l120006zch39dAC04_W_640_400_Q90.jpg?proc=autoorient'],
+ ['xiamen','厦门','厦门青春漫游',4,1500,4,'https://images5.aoyou.com/productlist/201808/8vz68x06164914.jpg'],
+ ['chengdu','成都','成都美食之旅',5,1600,1,'https://images.unsplash.com/photo-1541410965313-d53b3c16ef17?w=900&auto=format&fit=crop'],
+ ['yili','伊犁','新疆伊犁公路旅行',7,3500,5,'https://images.unsplash.com/photo-1472396961693-142e6e269027?w=900&auto=format&fit=crop'],
+ ['chongqing','重庆','重庆山城探索',4,1000,3,'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=900&auto=format&fit=crop']
 ];
-let joined=[];
-try {joined=JSON.parse(localStorage.getItem('triptogether.joined') || '[]');if(!Array.isArray(joined))joined=[]}catch{}
-function render(){
-document.querySelector('#cards').innerHTML=trips.map(([city,title,dates,price,count,total,image],i)=>{
-const active=joined.includes(city);
-return '<article class="card"><div class="shot"><img alt="'+city+'旅行风景" src="'+image+'" onerror="this.remove()"><span>'+city+' · 招募中</span></div><div class="info"><h3>'+title+'</h3><div class="meta">'+dates+' · '+(count+Number(active))+' / '+total+' 人</div><div class="bottom"><div><strong class="price">¥'+price+'</strong> <small>人均</small></div><button data-city="'+i+'" '+(active?'disabled':'')+'>'+(active?'已加入':'加入拼团')+'</button></div></div></article>';
-}).join('');
-document.querySelector('#joined').textContent=joined.length?'已加入：'+joined.join('、'):'加入旅行团后，你的目的地会出现在这里。';
-}
-document.querySelector('#cards').addEventListener('click',event=>{
-const button=event.target.closest('[data-city]');
-if(!button||joined.includes(trips[+button.dataset.city][0]))return;
-joined.push(trips[+button.dataset.city][0]);
-try{localStorage.setItem('triptogether.joined',JSON.stringify(joined))}catch{}
-render();
-});
-render();
-const cities=trips.map(t=>t[0]);
-const names=['小满','阿禾','小岚'];
-const routes=[['大理古城','洱海生态廊道','喜洲古镇','苍山步道'],['栈桥','八大关','小麦岛','石老人海岸'],['沙坡尾','鼓浪屿','环岛路','植物园'],['五一广场','岳麓山','橘子洲','湖南博物院']];
-const seed={groups:[],votes:[0,0],city:0,days:[['大理古城',220],['洱海生态廊道',280],['喜洲古镇',240]],expenses:[[36000,'住宿',1,[0,1,2]],[12000,'餐饮',0,[0,1,2]]]};
-let state=structuredClone(seed);
-try{state={...state,...JSON.parse(localStorage.getItem('tt.mvp')||'{}')}}catch{}
-const el=id=>document.getElementById(id);
-const save=()=>localStorage.setItem('tt.mvp',JSON.stringify(state));
-const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const options=items=>items.map((x,i)=>'<option value="'+i+'">'+esc(x)+'</option>').join('');
+const today=()=>new Date().toLocaleDateString('sv-SE');
+const datePlus=(date,n)=>{const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const schedule=(start,days)=>({start,end:datePlus(start,days-1)});
+const dates=d=>d.start+' 至 '+d.end;
+const id=()=>crypto.randomUUID();
+const nameMap={'me':'小满','he':'阿禾','lan':'小岚','li':'小李','chen':'小陈'};
+const memberName=k=>nameMap[k]||k;
 const money=c=>'¥'+(c/100).toFixed(2);
-trips.push(...state.groups);
-el('groups').insertAdjacentHTML('afterbegin','<form id="filter"><label>目的地 <input id="search" placeholder="例如大理"></label><label>预算上限 <input id="cap" type="number" min="0" placeholder="不限"></label></form><details><summary>创建拼团</summary><form id="create"><input name="city" placeholder="目的地" maxlength="20" required><input name="title" placeholder="团名" maxlength="40" required><label>出发 <input name="start" type="date" required></label><label>返回 <input name="end" type="date" required></label><label>人均预算 <input name="budget" type="number" min="1" required></label><label>总人数 <input name="count" type="number" min="2" max="50" value="6" required></label><button>发布拼团</button></form></details>');
-el('filter').onsubmit=e=>e.preventDefault();
-function filter(){
- const q=el('search').value.trim(), cap=Number(el('cap').value||Infinity);
- el('cards').querySelectorAll('article').forEach((card,i)=>card.hidden=!(trips[i][0].includes(q)&&trips[i][3]<=cap));
+const avatar=k=>'<span class="avatar" title="'+esc(memberName(k))+'">'+esc(memberName(k).slice(-1))+'</span>';
+const avatars=list=>'<span class="avatars">'+list.map(avatar).join('')+'</span>';
+const choices=(items,current)=>items.map(([k,v])=>'<option value="'+esc(k)+'" '+(String(k)===String(current)?'selected':'')+'>'+esc(v)+'</option>').join('');
+const image=(url,alt)=>'<img loading="lazy" src="'+esc(url)+'" alt="'+esc(alt)+'" onerror="this.style.visibility=\'hidden\'">';
+const backdrop=url=>'background-image:linear-gradient(90deg,#103628e8,#12382932),url(\''+url+'\')';
+const byCity=city=>catalog.find(t=>t[1]===city);
+const picture=city=>(byCity(city)||catalog[0])[6];
+const year=new Date().getFullYear()+(new Date().getMonth()>=5?1:0);
+const emptyProject={user:'me',intents:{},votes:{},confirmed:null,days:[],expenses:[],settled:[],departed:false};
+function sample([key,city,title,days,budget,style,photo],i){
+ const start=datePlus(year+'-06-18',i*3);
+ const next=catalog[(i+1)%catalog.length];
+ const candidates=[{id:'a',city,budget,photo},{id:'b',city:next[1],budget:next[4],photo:next[6]}];
+ const windows=[{id:'a',...schedule(start,days)},{id:'b',...schedule(datePlus(start,5),days)}];
+ return {...structuredClone(emptyProject),id:key,city,title,daysCount:days,budget,style:styles[style],photo,capacity:6,owner:'he',members:i===0?['me','he','lan']:['he','lan','li'],joined:i===0,candidates,windows,
+ intents:{he:{city,available:['a','b'],days,budget:budget+300,preferences:[styles[style]]},lan:{city:next[1],available:['a'],days,budget:budget-100,preferences:[styles[(style+1)%styles.length]]}},
+ votes:{he:'a',lan:'b'},
+ expenses:i===0?[{id:'demo1',name:'民宿订金',category:'住宿',cents:36000,payer:'he',shares:['me','he','lan'],date:start}]:[]};
 }
-el('filter').oninput=filter;
-new MutationObserver(filter).observe(el('cards'),{childList:true});
-el('create').onsubmit=e=>{
- e.preventDefault();
- const f=Object.fromEntries(new FormData(e.target));
- if(f.end<f.start){alert('返回日期应在出发日期之后');return}
- const city=f.city.trim(), title=f.title.trim();
- if(!city||!title)return;
- if(trips.some(t=>t[0]===city)){alert('演示中每个目的地开放一个旅行团');return}
- const trip=[esc(city),esc(title),f.start+' 至 '+f.end,+f.budget,0,+f.count,trips[0][6]];
- state.groups.push(trip);trips.push(trip);joined.push(trip[0]);
- localStorage.setItem('triptogether.joined',JSON.stringify(joined));save();render();e.target.reset();
-};
-el('mine').insertAdjacentHTML('beforeend','<h3>团队共识</h3><p>演示团队 · 成员意向与预算上限</p><div class="panel">小满（你） · 想拍毕业照 · ¥2,000<br>阿禾 · 偏爱自然风光 · ¥1,800<br>小岚 · 想尝试当地美食 · ¥1,600<br><strong>全员可接受上限 ¥'+Math.min(2000,1800,1600).toLocaleString()+'</strong></div><div id="votes"></div>');
-const ballots=[cities,['6月20–24日','6月22–26日','6月25–29日']];
-function vote(){
- el('votes').innerHTML=ballots.map((choices,i)=>'<div class="panel"><strong>'+['目的地投票','出发时间投票'][i]+'</strong> <select aria-label="'+['目的地投票','出发时间投票'][i]+'" data-ballot="'+i+'">'+options(choices)+'</select><p>'+choices.map((c,j)=>esc(c)+' '+(Number(j===state.votes[i])+Number(j===0)+Number(j===1))+' 票').join(' · ')+'</p></div>').join('');
- el('votes').querySelectorAll('select').forEach((s,i)=>s.value=state.votes[i]);
+const key='triptogether.v1';
+let state={projects:catalog.map(sample)};
+try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved?.projects?.length)state=saved;else{const joined=JSON.parse(localStorage.getItem('triptogether.joined')||'[]');for(const p of state.projects.filter(p=>joined.includes(p.city)))join(p,false)}}catch{}
+const save=()=>localStorage.setItem(key,JSON.stringify(state));
+function join(p,persist=true){if(p.joined||p.members.length>=p.capacity)return false;p.joined=true;p.members.push('me');if(persist)save();return true}
+function leave(p){p.joined=false;p.user='me';if(!p.expenses.some(x=>x.payer==='me'||x.shares.includes('me')))p.members=p.members.filter(k=>k!=='me');delete p.intents.me;delete p.votes.me;save()}
+const route=()=>location.hash.slice(1).split('/');
+const link=(p,tab='overview')=>'#trip/'+p.id+'/'+tab;
+function toast(message){$('notice').textContent=message;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('notice').textContent='',2500)}
+function modal(title,body,onSubmit,cta='保存'){
+ const d=$('modal');d.innerHTML='<div class="row spread"><h2>'+esc(title)+'</h2><button type="button" class="plain" data-close>关闭</button></div>'+ (onSubmit?'<form>'+body+'<button>'+esc(cta)+'</button></form>':body);
+ d.querySelector('[data-close]').onclick=()=>d.close();
+ if(onSubmit)d.querySelector('form').onsubmit=e=>{e.preventDefault();const result=onSubmit(new FormData(e.currentTarget));if(result===false)return;d.close();render()};
+ if(!d.open)d.showModal();
 }
-el('votes').onchange=e=>{state.votes[+e.target.dataset.ballot]=+e.target.value;save();vote()};vote();
-el('generate').innerHTML='<label>目的地 <select name="city">'+options(cities)+'</select></label><label>天数 <input name="days" type="number" value="3" min="1" max="14" required></label><label>人均预算 <input name="budget" type="number" value="1500" min="1" max="100000" required></label><button>生成行程</button>';
-el('generate').elements.city.value=state.city;
-function itinerary(){
- el('days').innerHTML='<p>预计人均 <strong>¥'+state.days.reduce((a,d)=>a+d[1],0)+'</strong></p>'+state.days.map(([title,cost],i)=>'<div class="panel day"><strong>Day '+(i+1)+'</strong><label>安排 <input data-i="'+i+'" data-field="0" value="'+esc(title)+'"></label><label>费用 <input type="number" min="0" data-i="'+i+'" data-field="1" value="'+cost+'"></label><button data-remove="'+i+'">删除</button></div>').join('');
+function create(){
+ modal('发起毕业旅行','<label>旅行名称<input name="title" maxlength="42" required></label><label>目的地<input name="city" maxlength="24" required></label><label>出发日期<input name="start" type="date" min="'+today()+'" required></label><label>旅行天数<input name="days" type="number" min="1" max="30" value="4" required></label><label>参考人均预算<input name="budget" type="number" min="1" max="100000" value="1500" required></label><label>招募总人数<input name="size" type="number" min="2" max="20" value="6" required></label><label>旅行风格<select name="style">'+choices(styles.map(x=>[x,x]))+'</select></label>',f=>{
+ const title=f.get('title').trim(),city=f.get('city').trim();if(!title||!city)return false;
+ const budget=+f.get('budget'),daysCount=+f.get('days'),photo=picture(city);
+ const p={...structuredClone(emptyProject),id:id(),title,city,photo,budget,daysCount,style:f.get('style'),capacity:+f.get('size'),owner:'me',members:['me'],joined:true,candidates:[{id:id(),city,budget,photo}],windows:[{id:id(),...schedule(f.get('start'),daysCount)}]};
+ state.projects.push(p);save();location.hash=link(p);toast('旅行已创建');
+ },'创建旅行');
 }
-el('generate').onsubmit=e=>{
- e.preventDefault();const f=new FormData(e.target), n=+f.get('days'), budget=+f.get('budget');
- state.city=+f.get('city');
- state.days=Array.from({length:n},(_,i)=>[routes[state.city][i]||'自由活动与城市探索',Math.floor(budget/n)+(i<budget%n?1:0)]);
- save();itinerary();
-};
-el('days').onchange=e=>{const {i,field}=e.target.dataset;if(i===undefined)return;state.days[i][field]=field==='1'?Math.max(0,Number(e.target.value)||0):e.target.value;save();itinerary()};
-el('days').onclick=e=>{const i=e.target.dataset.remove;if(i!==undefined){state.days.splice(+i,1);save();itinerary()}};
-el('add-day').onclick=()=>{state.days.push(['自由活动',0]);save();itinerary()};itinerary();
-el('expense').innerHTML='<label>金额 <input name="amount" type="number" min=".01" max="1000000" step=".01" required></label><label>类别 <select name="category"><option>餐饮</option><option>住宿</option><option>交通</option><option>门票</option><option>其他</option></select></label><label>付款人 <select name="payer">'+options(names)+'</select></label><fieldset><legend>分摊成员</legend>'+names.map((n,i)=>'<label><input type="checkbox" name="member" value="'+i+'" checked> '+n+'</label>').join(' ')+'</fieldset><button>添加消费</button>';
-function ledger(){
- const net=names.map(()=>0);
- let total=0;
- for(const [c,,payer,members] of state.expenses){
-  total+=c;net[payer]+=c;
-  members.forEach((i,j)=>net[i]-=Math.floor(c/members.length)+Number(j<c%members.length));
- }
- const owing=net.map((x,i)=>[-x,i]).filter(([x])=>x>0), receiving=net.map((x,i)=>[x,i]).filter(([x])=>x>0), transfers=[];
- let a=0,b=0;
- while(a<owing.length&&b<receiving.length){
-  const from=owing[a],to=receiving[b],amount=Math.min(from[0],to[0]);
-  transfers.push(names[from[1]]+' 向 '+names[to[1]]+' 支付 '+money(amount));
-  from[0]-=amount;to[0]-=amount;if(!from[0])a++;if(!to[0])b++;
- }
- el('balances').innerHTML='<div class="panel"><strong>总支出 '+money(total)+' · 人均 '+money(total/names.length)+'</strong><p>'+net.map((x,i)=>names[i]+(x>0?' 应收 ':x<0?' 应付 ':' 已结清 ')+money(Math.abs(x))).join(' · ')+'</p><h3>结算建议</h3>'+ (transfers.length?'<ul>'+transfers.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p>当前无需转账</p>')+'</div><div class="panel"><h3>消费明细</h3>'+state.expenses.map(([c,cat,pay,shares])=>'<p>'+esc(cat)+' · '+money(c)+' · '+names[pay]+'垫付 · '+shares.map(i=>names[i]).join('、')+'分摊</p>').join('')+'</div>';
+const filters={q:'',budget:'',month:'',style:''};
+function cards(projects){return projects.length?projects.map(p=>{
+ const d=p.confirmed?.window||p.windows[0];
+ return '<article class="card">'+image(p.photo,p.city+'旅行风景')+'<div class="body"><span class="pill">'+esc(p.style)+'</span><h3>'+esc(p.title)+'</h3><p class="muted">'+esc(p.city)+' · '+p.daysCount+'天'+(p.daysCount-1)+'晚<br>'+dates(d)+'</p><div class="row spread">'+avatars(p.members)+'<small>'+p.members.length+' / '+p.capacity+' 人</small></div><progress value="'+p.members.length+'" max="'+p.capacity+'" aria-label="招募进度"></progress><div class="row spread"><span><b class="price">¥'+p.budget+'</b> <small>人均</small></span><a class="pill" href="'+link(p)+'">'+(p.joined?'进入工作台':'查看详情')+'</a></div></div></article>'
+ }).join(''):'<p class="panel">这里还没有符合条件的旅行。</p>'}
+function discovery(){
+ $('app').innerHTML='<section class="hero" style="'+backdrop(catalog[0][6])+'"><div><div class="eyebrow">毕业旅行 · 找到同行的人</div><h1>毕业不散场，<br>一起去远方。</h1><p>找搭子、商量去哪儿，把毕业后的第一站安排起来。</p><div class="row"><button data-action="create">发起毕业旅行</button><button class="light" data-action="browse">寻找旅行搭子</button></div></div></section><section id="discover-list"><h2>发现同行计划</h2><div class="filters"><label>目的地搜索<input id="search" placeholder="例如：大理、海边" value="'+esc(filters.q)+'"></label><label>人均预算<select id="budget">'+choices([['','不限'],[1200,'¥1,200 以内'],[1800,'¥1,800 以内'],[3500,'¥3,500 以内']],filters.budget)+'</select></label><label>出发月份<input id="month" type="month" value="'+esc(filters.month)+'"></label><label>旅行风格<select id="style">'+choices([['','全部风格'],...styles.map(x=>[x,x])],filters.style)+'</select></label></div><div class="grid" id="results"></div></section>';
+ const apply=()=>$('results').innerHTML=cards(state.projects.filter(p=>(!filters.q||(p.title+p.city+p.style).includes(filters.q))&&(!filters.budget||p.budget<=+filters.budget)&&(!filters.month||p.windows.some(w=>w.start.startsWith(filters.month)))&&(!filters.style||p.style===filters.style)));
+ Object.entries({search:'q',budget:'budget',month:'month',style:'style'}).forEach(([el,k])=>$(el).oninput=e=>{filters[k]=e.target.value.trim();apply()});apply();
 }
-el('expense').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),members=f.getAll('member').map(Number);if(!members.length){alert('请选择至少一位分摊成员');return}state.expenses.push([Math.round(+f.get('amount')*100),f.get('category'),+f.get('payer'),members]);save();ledger();e.target.reset()};ledger();
-</script>
-</html>
+const tabs=[['overview','旅行概览'],['members','团队成员'],['consensus','共识决策'],['itinerary','行程规划'],['ledger','旅行账本']];
+function stage(p){if(p.departed)return 5;if(p.days.length)return 4;if(p.confirmed)return 3;if(p.members.some(k=>p.votes[k]))return 2;if(Object.keys(p.intents).length)return 1;return 0}
+const stageNames=['组建团队','收集意向','投票决策','行程规划','旅行出发','费用结算'];
+function overview(p){
+ const s=stage(p),missing=p.members.filter(k=>!p.intents[k]).length;
+ return '<div class="panel"><h2>旅行进度</h2><div class="steps">'+stageNames.map((x,i)=>'<div class="'+(i<s?'done':i===s?'active':'')+'"><small>0'+(i+1)+'</small>'+x+'</div>').join('')+'</div><p>'+(!p.joined?'加入后即可参与团队规划。':p.departed?'旅行已出发，可以记录费用与结算。':p.confirmed?(p.days.length?'确认出发后，旅行进入费用记录阶段。':'旅行方案已确认，可以开始规划行程。'):missing?'还有 '+missing+' 位成员待填写出行意向。':'意向已收集，查看投票结果并确认方案。')+'</p>'+(p.joined?'<div class="row"><a class="pill" href="'+link(p,p.confirmed?'itinerary':'consensus')+'">'+(p.confirmed?'查看行程':'前往共识决策')+'</a>'+(p.days.length&&!p.departed?'<button data-action="depart">标记已出发</button>':'')+'</div>':'')+'</div>';
+}
+function members(p){return '<h2>团队成员</h2><div class="stack">'+p.members.map(k=>'<div class="panel row spread"><span>'+avatar(k)+' '+esc(memberName(k))+(k===p.owner?' · 发起人':'')+'</span><span class="pill">'+(p.intents[k]?'已填写意向':'等待填写')+'</span></div>').join('')+'</div>'}
+function tripPage(p,tab){
+ const date=p.confirmed?.window||p.windows[0], diff=Math.round((Date.parse(date.start)-Date.parse(today()))/86400000);
+ const views={overview,members,consensus:typeof consensus==='function'?consensus:overview,itinerary:typeof itinerary==='function'?itinerary:overview,ledger:typeof ledger==='function'?ledger:overview};
+ const active=views[tab]?tab:'overview';
+ $('app').innerHTML='<section class="cover" style="'+backdrop(p.confirmed?.candidate.photo||p.photo)+'"><div class="row"><span class="pill warm">'+stageNames[stage(p)]+'</span><span>'+(!p.departed&&diff>0?'距出发 '+diff+' 天':diff===0?'今天出发':p.departed?'已出发':'计划日期已过')+'</span></div><h1>'+esc(p.title)+'</h1><p>'+dates(date)+' · '+esc(p.confirmed?.candidate.city||p.city)+' · '+p.members.length+' 人</p><div class="row">'+avatars(p.members)+(p.joined?'<button class="light" data-action="invite">邀请成员</button><button class="light" data-action="leave" '+(p.owner==='me'?'disabled title="发起人不能退出自己的旅行"':'')+'>退出旅行</button>':'<button data-action="join" '+(p.members.length>=p.capacity?'disabled':'')+'>'+(p.members.length>=p.capacity?'名额已满':'加入旅行')+'</button>')+'</div></section><div class="workspace"><aside class="side" aria-label="旅行工作台">'+tabs.map(([k,t])=>'<a '+(k===active?'aria-current="page"':'')+' href="'+link(p,k)+'">'+t+'</a>').join('')+'</aside><div>'+(p.joined?'<div class="row spread" style="margin-bottom:12px"><small>本地演示 · 当前操作身份</small><label><select id="member-switch" aria-label="切换演示成员">'+choices(p.members.map(k=>[k,memberName(k)]),p.user)+'</select></label></div>':'')+(p.joined||['overview','members'].includes(active)?views[active](p):'<div class="panel">加入旅行后即可使用此模块。</div>')+'</div></div>';
+ if($('member-switch'))$('member-switch').onchange=e=>{p.user=e.target.value;save();render()};
+}
+function current(){const [page,p]=route();return page==='trip'?state.projects.find(x=>x.id===p):null}
+function render(){
+ const [page,,tab]=route(),p=current();
+ if(p)tripPage(p,tab);
+ else if(page==='mine')$('app').innerHTML='<h2>我的旅行</h2><p class="muted">打开任一旅行，继续和团队安排下一步。</p><div class="row" style="margin-bottom:16px"><button data-action="create">发起毕业旅行</button></div><div class="grid">'+cards(state.projects.filter(p=>p.joined))+'</div>';
+ else if(page==='profile')$('app').innerHTML='<h2>个人中心</h2><div class="panel">'+avatar('me')+' <strong>小满</strong><p>当前为本地演示。进入已加入的旅行，可以切换演示成员体验投票和费用结算。</p><a href="#mine" class="pill">查看我的旅行</a></div>';
+ else discovery();
+ $('app').insertAdjacentHTML('beforeend','<footer>毕业不散场 · TripTogether ｜ 本地演示，操作保存在当前浏览器</footer>');
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-action]');if(!b)return;
+ const a=b.dataset.action,p=current();
+ if(a==='create')return create();
+ if(a==='browse')return $('discover-list').scrollIntoView({behavior:'smooth'});
+ if(!p)return;
+ if(a==='join'){if(join(p))toast('已加入旅行');return render()}
+ if(a==='leave')return modal('退出这个旅行？','<p>退出后将从我的旅行移除。已有账目会保留。</p>',()=>{leave(p);location.hash='#mine'},'确认退出');
+ if(!p.joined)return;
+ if(a==='invite')return modal('邀请演示成员','<p>将一名预置成员加入当前旅行，体验本地协作。</p><label>成员<select name="member" required>'+choices(Object.keys(nameMap).filter(k=>k!=='me'&&!p.members.includes(k)).map(k=>[k,memberName(k)]))+'</select></label>',f=>{if(p.members.length>=p.capacity||!f.get('member')){toast('没有可用空位或演示成员');return false}p.members.push(f.get('member'));save()},'加入团队');
+ if(a==='depart'){p.departed=true;save();return render()}
+ if(typeof projectAction==='function')projectAction(a,p,b.dataset);
+});
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+/* MODULES */
+render();
+</script></html>
