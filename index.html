@@ -47,7 +47,7 @@ const key='triptogether.v1';
 let state={projects:catalog.map(sample)};
 try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved?.projects?.length)state=saved;else{const joined=JSON.parse(localStorage.getItem('triptogether.joined')||'[]');for(const p of state.projects.filter(p=>joined.includes(p.city)))join(p,false)}}catch{}
 const save=()=>localStorage.setItem(key,JSON.stringify(state));
-function join(p,persist=true){if(p.joined||p.members.length>=p.capacity)return false;p.joined=true;p.members.push('me');if(persist)save();return true}
+function join(p,persist=true){if(p.joined||(!p.members.includes('me')&&p.members.length>=p.capacity))return false;p.joined=true;if(!p.members.includes('me'))p.members.push('me');if(persist)save();return true}
 function leave(p){p.joined=false;p.user='me';if(!p.expenses.some(x=>x.payer==='me'||x.shares.includes('me')))p.members=p.members.filter(k=>k!=='me');delete p.intents.me;delete p.votes.me;save()}
 const route=()=>location.hash.slice(1).split('/');
 const link=(p,tab='overview')=>'#trip/'+p.id+'/'+tab;
@@ -77,18 +77,18 @@ function discovery(){
  Object.entries({search:'q',budget:'budget',month:'month',style:'style'}).forEach(([el,k])=>$(el).oninput=e=>{filters[k]=e.target.value.trim();apply()});apply();
 }
 const tabs=[['overview','旅行概览'],['members','团队成员'],['consensus','共识决策'],['itinerary','行程规划'],['ledger','旅行账本']];
-function stage(p){if(p.departed)return 5;if(p.days.length)return 4;if(p.confirmed)return 3;if(p.members.some(k=>p.votes[k]))return 2;if(Object.keys(p.intents).length)return 1;return 0}
+function stage(p){if(p.departed)return 5;if(p.confirmed&&p.days.length)return 4;if(p.confirmed)return 3;if(p.members.every(k=>p.intents[k])&&p.members.some(k=>p.votes[k]))return 2;if(Object.keys(p.intents).length)return 1;return 0}
 const stageNames=['组建团队','收集意向','投票决策','行程规划','旅行出发','费用结算'];
 function overview(p){
  const s=stage(p),missing=p.members.filter(k=>!p.intents[k]).length;
- return '<div class="panel"><h2>旅行进度</h2><div class="steps">'+stageNames.map((x,i)=>'<div class="'+(i<s?'done':i===s?'active':'')+'"><small>0'+(i+1)+'</small>'+x+'</div>').join('')+'</div><p>'+(!p.joined?'加入后即可参与团队规划。':p.departed?'旅行已出发，可以记录费用与结算。':p.confirmed?(p.days.length?'确认出发后，旅行进入费用记录阶段。':'旅行方案已确认，可以开始规划行程。'):missing?'还有 '+missing+' 位成员待填写出行意向。':'意向已收集，查看投票结果并确认方案。')+'</p>'+(p.joined?'<div class="row"><a class="pill" href="'+link(p,p.confirmed?'itinerary':'consensus')+'">'+(p.confirmed?'查看行程':'前往共识决策')+'</a>'+(p.days.length&&!p.departed?'<button data-action="depart">标记已出发</button>':'')+'</div>':'')+'</div>';
+ return '<div class="panel"><h2>旅行进度</h2><div class="steps">'+stageNames.map((x,i)=>'<div class="'+(i<s?'done':i===s?'active':'')+'"><small>0'+(i+1)+'</small>'+x+'</div>').join('')+'</div><p>'+(!p.joined?'加入后即可参与团队规划。':p.departed?(calculate(p).transfers.length?'当前还有 '+calculate(p).transfers.length+' 笔转账待结算。':'当前费用已结清或尚无费用。'):p.confirmed?(p.days.length?'确认出发后，旅行进入费用记录阶段。':'旅行方案已确认，可以开始规划行程。'):missing?'还有 '+missing+' 位成员待填写出行意向。':'意向已收集，查看投票结果并确认方案。')+'</p>'+(p.joined?'<div class="row"><a class="pill" href="'+link(p,p.confirmed?'itinerary':'consensus')+'">'+(p.confirmed?'查看行程':'前往共识决策')+'</a>'+(p.confirmed&&p.days.length&&!p.departed?'<button data-action="depart">标记已出发</button>':'')+'</div>':'')+'</div>';
 }
 function members(p){return '<h2>团队成员</h2><div class="stack">'+p.members.map(k=>'<div class="panel row spread"><span>'+avatar(k)+' '+esc(memberName(k))+(k===p.owner?' · 发起人':'')+'</span><span class="pill">'+(p.intents[k]?'已填写意向':'等待填写')+'</span></div>').join('')+'</div>'}
 function tripPage(p,tab){
  const date=p.confirmed?.window||p.windows[0], diff=Math.round((Date.parse(date.start)-Date.parse(today()))/86400000);
  const views={overview,members,consensus:typeof consensus==='function'?consensus:overview,itinerary:typeof itinerary==='function'?itinerary:overview,ledger:typeof ledger==='function'?ledger:overview};
  const active=views[tab]?tab:'overview';
- $('app').innerHTML='<section class="cover" style="'+backdrop(p.confirmed?.candidate.photo||p.photo)+'"><div class="row"><span class="pill warm">'+stageNames[stage(p)]+'</span><span>'+(!p.departed&&diff>0?'距出发 '+diff+' 天':diff===0?'今天出发':p.departed?'已出发':'计划日期已过')+'</span></div><h1>'+esc(p.title)+'</h1><p>'+dates(date)+' · '+esc(p.confirmed?.candidate.city||p.city)+' · '+p.members.length+' 人</p><div class="row">'+avatars(p.members)+(p.joined?'<button class="light" data-action="invite">邀请成员</button><button class="light" data-action="leave" '+(p.owner==='me'?'disabled title="发起人不能退出自己的旅行"':'')+'>退出旅行</button>':'<button data-action="join" '+(p.members.length>=p.capacity?'disabled':'')+'>'+(p.members.length>=p.capacity?'名额已满':'加入旅行')+'</button>')+'</div></section><div class="workspace"><aside class="side" aria-label="旅行工作台">'+tabs.map(([k,t])=>'<a '+(k===active?'aria-current="page"':'')+' href="'+link(p,k)+'">'+t+'</a>').join('')+'</aside><div>'+(p.joined?'<div class="row spread" style="margin-bottom:12px"><small>本地演示 · 当前操作身份</small><label><select id="member-switch" aria-label="切换演示成员">'+choices(p.members.map(k=>[k,memberName(k)]),p.user)+'</select></label></div>':'')+(p.joined||['overview','members'].includes(active)?views[active](p):'<div class="panel">加入旅行后即可使用此模块。</div>')+'</div></div>';
+ $('app').innerHTML='<section class="cover" style="'+backdrop(p.confirmed?.candidate.photo||p.photo)+'"><div class="row"><span class="pill warm">'+stageNames[stage(p)]+'</span><span>'+(!p.departed&&diff>0?'距出发 '+diff+' 天':diff===0?'今天出发':p.departed?'已出发':'计划日期已过')+'</span></div><h1>'+esc(p.title)+'</h1><p>'+dates(date)+' · '+esc(p.confirmed?.candidate.city||p.city)+' · '+p.members.length+' 人</p><div class="row">'+avatars(p.members)+(p.joined?'<button class="light" data-action="invite">邀请成员</button><button class="light" data-action="leave" '+(p.owner==='me'?'disabled title="发起人不能退出自己的旅行"':'')+'>退出旅行</button>':'<button data-action="join" '+(p.members.length>=p.capacity&&!p.members.includes('me')?'disabled':'')+'>'+(p.members.length>=p.capacity&&!p.members.includes('me')?'名额已满':'加入旅行')+'</button>')+'</div></section><div class="workspace"><aside class="side" aria-label="旅行工作台">'+tabs.map(([k,t])=>'<a '+(k===active?'aria-current="page"':'')+' href="'+link(p,k)+'">'+t+'</a>').join('')+'</aside><div>'+(p.joined?'<div class="row spread" style="margin-bottom:12px"><small>本地演示 · 当前操作身份</small><label><select id="member-switch" aria-label="切换演示成员">'+choices(p.members.map(k=>[k,memberName(k)]),p.user)+'</select></label></div>':'')+(p.joined||['overview','members'].includes(active)?views[active](p):'<div class="panel">加入旅行后即可使用此模块。</div>')+'</div></div>';
  if($('member-switch'))$('member-switch').onchange=e=>{p.user=e.target.value;save();render()};
 }
 function current(){const [page,p]=route();return page==='trip'?state.projects.find(x=>x.id===p):null}
@@ -114,6 +114,162 @@ document.addEventListener('click',e=>{
  if(typeof projectAction==='function')projectAction(a,p,b.dataset);
 });
 window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
-/* MODULES */
+const percent=(n,d)=>d?Math.round(n/d*100):0;
+function metrics(p){
+ const eligible=p.members.filter(k=>p.intents[k]?.budget>0);
+ const voters=p.members.filter(k=>p.candidates.some(c=>c.id===p.votes[k]));
+ const destinations=p.candidates.map(c=>({c,votes:voters.filter(k=>p.votes[k]===c.id).length,covered:eligible.filter(k=>p.intents[k].budget>=c.budget).length}));
+ const windows=p.windows.map(w=>({w,available:p.members.filter(k=>p.intents[k]?.available.includes(w.id)).length}));
+ const scored=destinations.flatMap(d=>windows.map(t=>{
+  const jointly=p.members.filter(k=>p.intents[k]?.available.includes(t.w.id)&&p.intents[k].budget>=d.c.budget).length;
+  const score=.35*percent(d.votes,voters.length)+.35*percent(t.available,p.members.length)+.3*percent(d.covered,eligible.length);
+  return {...d,...t,jointly,score};
+ })).sort((a,b)=>Number(b.jointly===p.members.length)-Number(a.jointly===p.members.length)||b.score-a.score||b.jointly-a.jointly||a.c.budget-b.c.budget);
+ return {eligible,voters,destinations,windows,recommendation:scored[0],bestWindow:[...windows].sort((a,b)=>b.available-a.available)[0]};
+}
+function consensus(p){
+ const m=metrics(p), r=m.recommendation, locked=!!p.confirmed, complete=m.eligible.length===p.members.length;
+ const dateLabel=w=>esc(dates(w));
+ const status=d=>!m.eligible.length?'预算待收集':d.covered===0?'暂不推荐':d.covered<m.eligible.length?'部分成员预算不足':complete?'全员预算覆盖':'已填成员均覆盖 · 仍待收集';
+ return '<div class="row spread"><h2>共识决策</h2><button data-action="intent" '+(locked?'disabled':'')+'>'+(p.intents[p.user]?'更新我的出行意向':'填写我的出行意向')+'</button></div><p class="muted">个人预算只出现在当前演示成员自己的表单里。团队查看覆盖统计。</p><div class="panel"><h3>团队预算匹配</h3><p>'+m.eligible.length+' / '+p.members.length+' 人已填写预算'+(complete?'':' · 预算待收集')+'</p>'+m.destinations.map(d=>'<div class="line row spread"><strong>'+esc(d.c.city)+'</strong><span class="pill">'+status(d)+'</span><span>'+d.covered+' / '+m.eligible.length+' 位已填成员'+(m.eligible.length?' · '+percent(d.covered,m.eligible.length)+'%':'')+'</span></div>').join('')+'</div><div class="row spread"><h2>目的地投票</h2><button class="light" data-action="candidate" '+(locked?'disabled':'')+'>新增目的地</button></div><p class="muted">'+m.voters.length+' 人已投票 · 每位成员可选一个目的地</p><div class="two">'+m.destinations.map(d=>'<article class="card place">'+image(d.c.photo,d.c.city+'风景')+'<div class="body"><div class="row spread"><h3>'+esc(d.c.city)+'</h3><strong>¥'+d.c.budget+' / 人</strong></div><progress max="100" value="'+percent(d.votes,m.voters.length)+'" aria-label="得票率"></progress><div class="row spread"><small>'+d.votes+' 票 · '+percent(d.votes,m.voters.length)+'% · '+d.covered+' 人预算覆盖</small><button class="'+(p.votes[p.user]===d.c.id?'light':'')+'" data-action="vote" data-key="'+d.c.id+'" '+(locked||p.votes[p.user]===d.c.id?'disabled':'')+'>'+(p.votes[p.user]===d.c.id?'已选择':'投票')+'</button></div></div></article>').join('')+'</div><div class="row spread"><h2>时间投票</h2><div class="row"><button class="light" data-action="window" '+(locked?'disabled':'')+'>新增日期</button><button class="light" data-action="intent" '+(locked?'disabled':'')+'>选择可出行时间</button></div></div><div class="panel">'+m.windows.map(({w,available})=>'<div class="line row spread"><strong>'+dateLabel(w)+'</strong><span>'+available+' / '+p.members.length+' 人可参加'+(available>0&&m.bestWindow.w.id===w.id?' · 推荐日期':'')+'</span></div>').join('')+'</div><h2>'+(locked?'已确认方案':'规则推荐')+'</h2><div class="panel">'+(locked?'<h3>'+esc(p.confirmed.candidate.city)+'</h3><p>'+dateLabel(p.confirmed.window)+' · 参考 ¥'+p.confirmed.candidate.budget+' / 人</p><a class="pill" href="'+link(p,'itinerary')+'">进入行程规划</a>':r?'<h3>'+esc(r.c.city)+' · '+dateLabel(r.w)+'</h3><p>目的地 '+r.votes+' 票，'+r.available+' 人日期可行，'+r.covered+' 人预算覆盖，'+r.jointly+' 人同时满足日期与预算。</p><p>'+(!complete?'部分成员未填写预算，当前推荐为暂定。':r.jointly===p.members.length?'全员可在此时间出行并承担预估费用。':'当前候选组合没有覆盖所有成员。')+'</p><button data-action="confirm-plan">确认旅行方案</button>':'<p>添加候选目的地和日期后即可比较。</p>')+'</div>';
+}
+function editIntent(p){
+ const v=p.intents[p.user]||{}, days=p.daysCount;
+ const windows=p.windows.map(w=>'<label><input type="checkbox" name="available" value="'+w.id+'" '+(v.available?.includes(w.id)?'checked':'')+'> '+esc(dates(w))+'</label>').join('<br>');
+ const preferences=styles.map(s=>'<label><input type="checkbox" name="preferences" value="'+s+'" '+(v.preferences?.includes(s)?'checked':'')+'> '+s+'</label>').join(' ');
+ modal(memberName(p.user)+'的出行意向','<label>想去的目的地<input name="city" list="cities" maxlength="24" value="'+esc(v.city||p.city)+'" required><datalist id="cities">'+p.candidates.map(c=>'<option value="'+esc(c.city)+'">').join('')+'</datalist></label><label>可接受旅行天数<input type="number" name="days" min="1" max="30" value="'+(v.days||days)+'" required></label><label>个人预算上限（元）<input type="number" name="budget" min="1" max="100000" value="'+(v.budget||'')+'" required></label><fieldset><legend>可出行时间</legend>'+windows+'</fieldset><fieldset><legend>旅行偏好</legend>'+preferences+'</fieldset>',f=>{
+  const city=f.get('city').trim();if(!city)return false;
+  p.intents[p.user]={city,days:+f.get('days'),budget:+f.get('budget'),available:f.getAll('available'),preferences:f.getAll('preferences')};save();toast('出行意向已保存');
+ });
+}
+function addCandidate(p){
+ modal('新增候选目的地','<label>目的地<input name="city" maxlength="24" required></label><label>参考人均费用（元）<input type="number" name="budget" min="1" max="100000" required></label>',f=>{
+  const city=f.get('city').trim();
+  if(!city||p.candidates.some(c=>c.city===city)){toast('请输入尚未添加的目的地');return false}
+  p.candidates.push({id:id(),city,budget:+f.get('budget'),photo:picture(city)});save();
+ });
+}
+function addWindow(p){
+ modal('新增出行时间','<label>开始日期<input type="date" name="start" required></label><label>结束日期<input type="date" name="end" required></label>',f=>{
+  const start=f.get('start'),end=f.get('end');
+  if(start>end||p.windows.some(w=>w.start===start&&w.end===end)||Date.parse(end)-Date.parse(start)>29*86400000){toast('请选择不同且不超过 30 天的有效区间');return false}
+  p.windows.push({id:id(),start,end});save();
+ });
+}
+function confirmPlan(p){
+ const r=metrics(p).recommendation;if(!r)return;
+ modal('确认最终旅行方案','<p>'+esc(r.c.city)+' · '+esc(dates(r.w))+' · 预估 ¥'+r.c.budget+' / 人</p><p>'+r.jointly+' / '+p.members.length+' 人同时满足日期和预算。确认后锁定本轮投票，并将方案应用到行程。</p>',()=>{
+  p.confirmed={candidate:{...r.c},window:{...r.w}};save();location.hash=link(p,'itinerary');toast('旅行方案已确认');
+ },'确认方案');
+}
+const template={
+ '大理':['大理古城','洱海生态廊道','喜洲古镇','苍山步道','双廊古镇'],
+ '青岛':['栈桥','八大关','小麦岛','石老人海岸'],
+ '厦门':['沙坡尾','鼓浪屿','环岛路','厦门园林植物园'],
+ '成都':['人民公园','武侯祠','成都大熊猫繁育研究基地','宽窄巷子','杜甫草堂'],
+ '伊犁':['伊宁老城','赛里木湖','果子沟','霍城','那拉提','喀拉峻','特克斯'],
+ '重庆':['山城步道','李子坝','鹅岭二厂','南山观景']
+};
+const preferenceIdeas={'自然风光':'安排公园或滨水步行','美食':'挑选一条本地小吃街','海边度假':'预留海岸散步或休息时间','城市漫游':'沿街区慢走，留出咖啡休息时间','摄影打卡':'留出日落前后的拍摄时间','户外探索':'安排轻量徒步，并预留天气备选'};
+const selectedDay={};
+const planInfo=p=>{const c=p.confirmed?.candidate,w=p.confirmed?.window;return {city:c?.city||p.city,budget:c?.budget||p.budget,start:(w||p.windows[0]).start,count:w?Math.round((Date.parse(w.end)-Date.parse(w.start))/86400000)+1:p.daysCount}};
+const totalDay=d=>d.activities.reduce((sum,a)=>sum+a.cost,0);
+function itinerary(p){
+ const info=planInfo(p), day=p.days.find(d=>d.id===selectedDay[p.id])||p.days[0];
+ const i=p.days.indexOf(day);
+ return '<div class="row spread"><h2>行程规划</h2><div class="row"><button class="light" data-action="add-day">添加一天</button><button data-action="generate">模板生成行程</button></div></div><p class="muted">'+esc(info.city)+' · '+info.count+' 天 · '+(p.confirmed?'已同步确认方案':'正在使用旅行初始计划')+' · 预计人均 '+money(p.days.reduce((n,d)=>n+totalDay(d),0))+'。费用为参考估算。</p>'+(day?'<div class="itinerary"><aside class="date-nav" aria-label="行程日期">'+p.days.map((d,j)=>'<button class="'+(d.id===day.id?'':'light')+'" data-action="select-day" data-key="'+d.id+'">Day '+(j+1)+'</button>').join('')+'</aside><div class="stack"><div class="panel"><div class="row spread"><div><small>Day '+(i+1)+' · '+datePlus(info.start,i)+'</small><h3>'+esc(day.theme)+'</h3></div><div class="row"><button class="light" data-action="edit-day" data-key="'+day.id+'">编辑当天</button><button class="plain" data-action="remove-day" data-key="'+day.id+'">删除当天</button></div></div></div>'+day.activities.map((a,j)=>'<article class="card place">'+(a.slot==='上午'?image(picture(info.city),info.city+'目的地摄影'):'')+'<div class="body"><div class="row spread"><span class="pill">'+esc(a.slot)+'</span><strong>'+money(a.cost)+'</strong></div><h3>'+esc(a.name)+'</h3><p>交通 · '+esc(a.transport||'待补充')+'<br>餐饮 · '+esc(a.food||'待补充')+(a.note?'<br>备注 · '+esc(a.note):'')+'</p><div class="row"><button class="light" data-action="activity" data-key="'+day.id+'" data-item="'+a.id+'">编辑</button><button class="plain" data-action="move-up" data-key="'+day.id+'" data-item="'+a.id+'" '+(j===0?'disabled':'')+'>上移</button><button class="plain" data-action="move-down" data-key="'+day.id+'" data-item="'+a.id+'" '+(j===day.activities.length-1?'disabled':'')+'>下移</button><button class="plain" data-action="remove-activity" data-key="'+day.id+'" data-item="'+a.id+'">删除</button></div></div></article>').join('')+'<button class="light" data-action="activity" data-key="'+day.id+'">添加活动</button></div></div>':'<div class="panel">还没有行程。可以按目的地模板生成，或先添加一天。</div>');
+}
+function generate(p){
+ const info=planInfo(p), preferences=p.members.flatMap(k=>p.intents[k]?.preferences||[]);
+ const top=[...styles].sort((a,b)=>preferences.filter(x=>x===b).length-preferences.filter(x=>x===a).length)[0];
+ modal('生成参考行程','<p>'+esc(info.city)+' · 模板推荐'+(p.days.length?' · 生成会替换当前行程':'')+'</p><label>天数<input type="number" name="days" min="1" max="30" value="'+info.count+'" required></label><label>人均参考预算<input type="number" name="budget" min="1" max="100000" value="'+info.budget+'" required></label><label>偏好<select name="preference">'+choices(styles.map(x=>[x,x]),preferences.length?top:p.style)+'</select></label>',f=>{
+  const spots=template[info.city]||[info.city+'老街',info.city+'公共绿地'];
+  const count=+f.get('days'),cents=Math.round(+f.get('budget')*100),preferred=f.get('preference');
+  p.days=Array.from({length:count},(_,i)=>{
+   const dayBudget=Math.floor(cents/count)+Number(i<cents%count),spot=spots[i]||info.city+'自由探索';
+   const first=Math.round(dayBudget*.36), second=Math.round(dayBudget*.29);
+   return {id:id(),theme:spot,activities:[
+    {id:id(),slot:'上午',name:spot,transport:'优先公共交通，末段步行',food:'就近安排早餐',note:'出发前核对开放时间',cost:first},
+    {id:id(),slot:'下午',name:preferenceIdeas[preferred],transport:'根据天气步行或乘公交',food:'预留午餐和补给时间',note:preferred,cost:second},
+    {id:id(),slot:'晚上',name:'晚餐与当日回顾',transport:'结伴返回住宿点',food:'团队自选当地餐馆',note:'费用含当天住宿预留',cost:dayBudget-first-second}]};
+  });
+  selectedDay[p.id]=p.days[0].id;save();toast('已生成 '+count+' 天参考行程');
+ },'生成行程');
+}
+function editDay(p,day){
+ modal(day?'编辑当天':'添加一天','<label>当天主题<input name="theme" maxlength="60" value="'+esc(day?.theme||'自由探索')+'" required></label>',f=>{
+  const theme=f.get('theme').trim();if(!theme)return false;
+  if(day)day.theme=theme;else{const d={id:id(),theme,activities:[]};p.days.push(d);selectedDay[p.id]=d.id}save();
+ });
+}
+function editActivity(p,day,a){
+ modal(a?'编辑活动':'添加活动','<label>时段<select name="slot">'+choices(['上午','下午','晚上'].map(x=>[x,x]),a?.slot)+'</select></label><label>活动或景点<input name="name" maxlength="80" value="'+esc(a?.name)+'" required></label><label>交通建议<input name="transport" value="'+esc(a?.transport)+'"></label><label>餐饮建议<input name="food" value="'+esc(a?.food)+'"></label><label>人均费用（元）<input type="number" name="cost" step=".01" min="0" max="100000" value="'+(a?a.cost/100:0)+'" required></label><label>备注<textarea name="note">'+esc(a?.note)+'</textarea></label>',f=>{
+  const name=f.get('name').trim();if(!name)return false;
+  const entry={...Object.fromEntries(f),name,id:a?.id||id(),cost:Math.round(+f.get('cost')*100)};
+  if(a)Object.assign(a,entry);else day.activities.push(entry);
+  save();
+ });
+}
+function calculate(p){
+ const people=[...new Set([...p.members,...p.expenses.flatMap(x=>[x.payer,...x.shares]),...p.settled.flatMap(x=>[x.from,x.to])])];
+ const net=Object.fromEntries(people.map(k=>[k,0])),paid={...net};let total=0;
+ for(const e of p.expenses){
+  paid[e.payer]+=e.cents;net[e.payer]+=e.cents;total+=e.cents;
+  const share=Math.floor(e.cents/e.shares.length),remainder=e.cents%e.shares.length;
+  e.shares.forEach((k,i)=>net[k]-=share+Number(i<remainder));
+ }
+ for(const s of p.settled){net[s.from]+=s.cents;net[s.to]-=s.cents}
+ const debt=people.filter(k=>net[k]<0).map(k=>[k,-net[k]]),credit=people.filter(k=>net[k]>0).map(k=>[k,net[k]]),transfers=[];
+ let i=0,j=0;
+ while(i<debt.length&&j<credit.length){
+  const cents=Math.min(debt[i][1],credit[j][1]);
+  transfers.push({from:debt[i][0],to:credit[j][0],cents});
+  debt[i][1]-=cents;credit[j][1]-=cents;
+  if(!debt[i][1])i++;if(!credit[j][1])j++;
+ }
+ return {people,net,paid,total,transfers};
+}
+function ledger(p){
+ const {people,net,paid,total,transfers}=calculate(p),k=p.user, cap=planInfo(p).budget*100*p.members.length;
+ const stat=[['总支出',total],['团队人均',Math.round(total/Math.max(people.length,1))],['我已垫付',paid[k]||0],['我待收回',Math.max(net[k]||0,0)],['我待支付',Math.max(-net[k]||0,0)]];
+ const name=k=>esc(memberName(k));
+ const transfer=(t,i,settled=false)=>'<div class="line row spread"><span>'+name(t.from)+' → '+name(t.to)+'</span><strong>'+money(t.cents)+'</strong><button class="light" data-action="'+(settled?'undo-settle':'settle')+'" data-key="'+i+'">'+(settled?'撤销记录':'记录已结算')+'</button></div>';
+ return '<div class="row spread"><h2>旅行账本</h2><button data-action="expense">添加消费</button></div><div class="stats">'+stat.map(([label,v])=>'<div class="panel"><small>'+label+'</small><strong>'+money(v)+'</strong></div>').join('')+'</div><div class="panel" style="margin-top:12px"><div class="row spread"><strong>预算使用进度</strong><small>'+money(total)+' / '+money(cap)+' · '+percent(total,cap)+'%</small></div><progress max="100" value="'+Math.min(100,percent(total,cap))+'" aria-label="预算使用进度"></progress></div><h2>费用记录</h2><div class="stack">'+(p.expenses.length?p.expenses.map(e=>'<div class="panel row spread"><div><h3>'+esc(e.name)+'</h3><small>'+esc(e.date)+' · '+esc(e.category)+' · '+name(e.payer)+' 垫付<br>'+e.shares.map(name).join('、')+' 分摊</small></div><div class="row"><strong>'+money(e.cents)+'</strong><button class="light" data-action="expense" data-key="'+e.id+'">编辑</button><button class="plain" data-action="delete-expense" data-key="'+e.id+'">删除</button></div></div>').join(''):'<div class="panel">还没有消费记录。</div>')+'</div><h2>结算建议</h2><div class="panel"><p>按净余额合并转账。记录结算仅调整本地账本。</p>'+people.map(k=>'<span class="pill">'+name(k)+' '+(net[k]>0?'应收 ':net[k]<0?'应付 ':'已结清 ')+money(Math.abs(net[k]))+'</span> ').join('')+(transfers.length?transfers.map((t,i)=>transfer(t,i)).join(''):'<p>当前无需转账。</p>')+'</div>'+(p.settled.length?'<h2>已记录的结算</h2><div class="panel">'+p.settled.map((t,i)=>transfer(t,i,true)).join('')+'</div>':'');
+}
+function expense(p,e){
+ const people=[...new Set([...p.members,...(e?[e.payer,...e.shares]:[])])];
+ modal(e?'编辑消费':'添加消费','<label>消费名称<input name="name" maxlength="80" value="'+esc(e?.name)+'" required></label><label>类别<select name="category">'+choices(['餐饮','住宿','交通','门票','购物','其他'].map(x=>[x,x]),e?.category)+'</select></label><label>金额（元）<input name="amount" type="number" min=".01" max="1000000" step=".01" value="'+(e?e.cents/100:'')+'" required></label><label>消费日期<input name="date" type="date" value="'+(e?.date||today())+'" required></label><label>付款人<select name="payer">'+choices(people.map(k=>[k,memberName(k)]),e?.payer||p.user)+'</select></label><fieldset><legend>分摊成员</legend>'+people.map(k=>'<label><input type="checkbox" name="shares" value="'+esc(k)+'" '+(!e||e.shares.includes(k)?'checked':'')+'> '+esc(memberName(k))+'</label>').join(' ')+'</fieldset>',f=>{
+  const name=f.get('name').trim(),shares=f.getAll('shares');if(!name||!shares.length){toast('请填写名称并选择至少一位分摊成员');return false}
+  const entry={id:e?.id||id(),name,category:f.get('category'),cents:Math.round(+f.get('amount')*100),date:f.get('date'),payer:f.get('payer'),shares};
+  if(e)Object.assign(e,entry);else p.expenses.push(entry);save();
+ });
+}
+function removeDialog(title,description,action){modal(title,'<p>'+esc(description)+'</p>',()=>{action();save()},'确认删除')}
+function projectAction(action,p,{key,item}){
+ const day=p.days.find(d=>d.id===key), activity=day?.activities.find(a=>a.id===item), entry=p.expenses.find(e=>e.id===key);
+ if(action==='intent'&&!p.confirmed)return editIntent(p);
+ if(action==='candidate'&&!p.confirmed)return addCandidate(p);
+ if(action==='window'&&!p.confirmed)return addWindow(p);
+ if(action==='confirm-plan'&&!p.confirmed)return confirmPlan(p);
+ if(action==='vote'&&!p.confirmed&&p.candidates.some(c=>c.id===key)){p.votes[p.user]=key;save();return render()}
+ if(action==='generate')return generate(p);
+ if(action==='add-day'||action==='edit-day'&&day)return editDay(p,day);
+ if(action==='select-day'&&day){selectedDay[p.id]=key;return render()}
+ if(action==='remove-day'&&day)return removeDialog('删除当天？',day.theme,()=>p.days.splice(p.days.indexOf(day),1));
+ if(action==='activity'&&day)return editActivity(p,day,activity);
+ if(action==='remove-activity'&&activity)return removeDialog('删除活动？',activity.name,()=>day.activities.splice(day.activities.indexOf(activity),1));
+ if((action==='move-up'||action==='move-down')&&activity){
+  const i=day.activities.indexOf(activity),j=i+(action==='move-up'?-1:1);
+  if(j>=0&&j<day.activities.length){[day.activities[i],day.activities[j]]=[day.activities[j],day.activities[i]];save();render()}return;
+ }
+ if(action==='expense')return expense(p,entry);
+ if(action==='delete-expense'&&entry)return removeDialog('删除消费？',entry.name,()=>p.expenses.splice(p.expenses.indexOf(entry),1));
+ if(action==='settle'){
+  const t=calculate(p).transfers[+key];if(!t)return;
+  return modal('记录这笔结算？','<p>'+esc(memberName(t.from))+' 向 '+esc(memberName(t.to))+' 支付 '+money(t.cents)+'。</p>',()=>{p.settled.push({...t,id:id()});save()},'记录已结算');
+ }
+ if(action==='undo-settle'&&p.settled[+key]){p.settled.splice(+key,1);save();render()}
+}
+
 render();
 </script></html>
