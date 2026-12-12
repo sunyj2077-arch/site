@@ -1,1 +1,112 @@
-1
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>毕业不散场 · TripTogether</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#faf8f3;color:#172e2a;font:16px/1.6 system-ui,sans-serif}header{background:#fff;position:sticky;top:0;z-index:2;border-bottom:1px solid #e6e9e4}.wrap{width:min(1120px,calc(100% - 40px));margin:auto}header .wrap{min-height:68px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:850;color:#0d756b}.brand small{color:#49615a;margin-left:6px}nav{display:flex;gap:18px}a{color:inherit;text-decoration:none}nav a{font-size:14px;font-weight:700}.hero{margin-top:28px;min-height:340px;border-radius:26px;background:linear-gradient(90deg,#103e36eb,#124a3b5c),url('https://cdn.chinasurvival.com/images/city-guides/dali/dali_hero.webp') center 45%/cover,#226b5c;display:grid;align-items:center;padding:clamp(26px,6vw,72px);color:white}.hero h1{font-size:clamp(34px,6.5vw,68px);margin:4px 0 12px;line-height:1.13;letter-spacing:-.04em}.hero p{margin:0 0 20px;color:#e0f5e9}.eyebrow{font-size:14px;font-weight:800;letter-spacing:.16em;color:#b4f5cf}.button,button{background:#0d9488;border:0;color:#fff;border-radius:11px;padding:10px 17px;cursor:pointer;font:inherit;font-weight:750;display:inline-block}.hero .button{background:#f0fff6;color:#126956}.section{padding:36px 0 16px;scroll-margin-top:75px}.section h2{margin:0;font-size:30px}.section p{margin:3px 0 20px;color:#52665e}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:16px}.card{background:#fff;border:1px solid #e9ebe5;border-radius:17px;overflow:hidden;box-shadow:0 4px 20px #133d2d09;transition:transform .2s}.card:hover{transform:translateY(-4px)}.shot{height:150px;background:linear-gradient(135deg,#159688,#214a43);position:relative}.shot img{width:100%;height:100%;object-fit:cover}.shot span{position:absolute;left:12px;bottom:10px;background:#fff;color:#076e60;border-radius:30px;padding:3px 10px;font-size:13px;font-weight:800}.info{padding:15px}.info h3{margin:0 0 5px;font-size:19px}.meta{color:#50665d;font-size:14px}.price{font-size:23px;font-weight:850;color:#0b8076}.bottom{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:10px}button:disabled{background:#e1f1e8;color:#126956;cursor:default}footer{color:#52665e;padding:24px 0 28px;font-size:14px}@media(max-width:580px){.brand small{display:none}nav{gap:10px}.wrap{width:calc(100% - 24px)}.hero{min-height:300px}}
+form,.day{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:12px 0}form label,.day label{display:grid;gap:3px;font-size:14px}input,select{max-width:100%;min-height:40px;padding:7px 9px;border:1px solid #bed2c8;border-radius:8px;background:white;color:inherit;font:inherit}input[type=checkbox]{min-height:0}input[type=number]{width:130px}fieldset{border:1px solid #bed2c8;border-radius:8px}fieldset label{display:inline}details{margin:12px 0 20px}summary{cursor:pointer;color:#08766b;font-weight:750}.panel{background:white;border:1px solid #e2eae4;padding:14px 16px;border-radius:14px;margin:10px 0}.panel p{margin:5px 0}.panel h3{margin:3px 0}.day{align-items:center}@media(max-width:620px){header .wrap{flex-wrap:wrap;padding:10px 0;justify-content:center}nav{width:100%;justify-content:center}.section{scroll-margin-top:100px}}</style>
+<header><div class="wrap"><a class="brand" href="#">毕业不散场 <small>TripTogether</small></a><nav><a href="#groups">拼团广场</a><a href="#mine">我的旅行</a><a href="#plan">行程规划</a><a href="#ledger">AA 账本</a></nav></div></header>
+<main class="wrap">
+<section class="hero"><div><div class="eyebrow">毕业旅行 · 寻找同行伙伴</div><h1>毕业不散场，<br>一起去远方。</h1><p>把毕业照之后的日子，变成值得回忆的旅程。</p><a class="button" href="#groups">探索旅行团</a></div></section>
+<section id="groups" class="section"><h2>拼团广场</h2><p>从苍山洱海到海滨街巷，挑一段想一起走的旅程。</p><div class="grid" id="cards"></div></section>
+<section id="mine" class="section"><h2>我的旅行</h2><p id="joined" aria-live="polite">加入旅行团后，你的目的地会出现在这里。</p></section>
+<section class="section" id="plan"><h2>行程规划</h2><p>模板推荐 · 费用为人均估算，包含当地住宿、餐饮与交通。</p><form id="generate"></form><div id="days"></div><button id="add-day">添加一天</button></section>
+<section class="section" id="ledger"><h2>AA 旅行账本</h2><p>记录垫付与分摊，查看结算建议。</p><form id="expense"></form><div id="balances"></div></section>
+<footer>毕业不散场 · TripTogether ｜ 本地交互原型 · 演示用户「小满」</footer>
+</main>
+<script>
+const trips=[
+['大理','苍山洱海慢旅行','06.20 – 06.24',1800,3,6,'https://cdn.chinasurvival.com/images/city-guides/dali/dali_hero.webp'],
+['青岛','去海边拍毕业照','06.22 – 06.25',1450,4,6,'https://dimg04.c-ctrip.com/images/0100l120006zch39dAC04_W_640_400_Q90.jpg?proc=autoorient'],
+['厦门','岛屿漫步与落日','06.25 – 06.28',1680,2,5,'https://images5.aoyou.com/productlist/201808/8vz68x06164914.jpg'],
+['长沙','从早吃到晚','06.27 – 06.30',1260,5,8,'https://images.trvl-media.com/place/922/4703c450-9603-4141-9363-12d4489457dc.jpg']
+];
+let joined=[];
+try {joined=JSON.parse(localStorage.getItem('triptogether.joined') || '[]');if(!Array.isArray(joined))joined=[]}catch{}
+function render(){
+document.querySelector('#cards').innerHTML=trips.map(([city,title,dates,price,count,total,image],i)=>{
+const active=joined.includes(city);
+return '<article class="card"><div class="shot"><img alt="'+city+'旅行风景" src="'+image+'" onerror="this.remove()"><span>'+city+' · 招募中</span></div><div class="info"><h3>'+title+'</h3><div class="meta">'+dates+' · '+(count+Number(active))+' / '+total+' 人</div><div class="bottom"><div><strong class="price">¥'+price+'</strong> <small>人均</small></div><button data-city="'+i+'" '+(active?'disabled':'')+'>'+(active?'已加入':'加入拼团')+'</button></div></div></article>';
+}).join('');
+document.querySelector('#joined').textContent=joined.length?'已加入：'+joined.join('、'):'加入旅行团后，你的目的地会出现在这里。';
+}
+document.querySelector('#cards').addEventListener('click',event=>{
+const button=event.target.closest('[data-city]');
+if(!button||joined.includes(trips[+button.dataset.city][0]))return;
+joined.push(trips[+button.dataset.city][0]);
+try{localStorage.setItem('triptogether.joined',JSON.stringify(joined))}catch{}
+render();
+});
+render();
+const cities=trips.map(t=>t[0]);
+const names=['小满','阿禾','小岚'];
+const routes=[['大理古城','洱海生态廊道','喜洲古镇','苍山步道'],['栈桥','八大关','小麦岛','石老人海岸'],['沙坡尾','鼓浪屿','环岛路','植物园'],['五一广场','岳麓山','橘子洲','湖南博物院']];
+const seed={groups:[],votes:[0,0],city:0,days:[['大理古城',220],['洱海生态廊道',280],['喜洲古镇',240]],expenses:[[36000,'住宿',1,[0,1,2]],[12000,'餐饮',0,[0,1,2]]]};
+let state=structuredClone(seed);
+try{state={...state,...JSON.parse(localStorage.getItem('tt.mvp')||'{}')}}catch{}
+const el=id=>document.getElementById(id);
+const save=()=>localStorage.setItem('tt.mvp',JSON.stringify(state));
+const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const options=items=>items.map((x,i)=>'<option value="'+i+'">'+esc(x)+'</option>').join('');
+const money=c=>'¥'+(c/100).toFixed(2);
+trips.push(...state.groups);
+el('groups').insertAdjacentHTML('afterbegin','<form id="filter"><label>目的地 <input id="search" placeholder="例如大理"></label><label>预算上限 <input id="cap" type="number" min="0" placeholder="不限"></label></form><details><summary>创建拼团</summary><form id="create"><input name="city" placeholder="目的地" maxlength="20" required><input name="title" placeholder="团名" maxlength="40" required><label>出发 <input name="start" type="date" required></label><label>返回 <input name="end" type="date" required></label><label>人均预算 <input name="budget" type="number" min="1" required></label><label>总人数 <input name="count" type="number" min="2" max="50" value="6" required></label><button>发布拼团</button></form></details>');
+el('filter').onsubmit=e=>e.preventDefault();
+function filter(){
+ const q=el('search').value.trim(), cap=Number(el('cap').value||Infinity);
+ el('cards').querySelectorAll('article').forEach((card,i)=>card.hidden=!(trips[i][0].includes(q)&&trips[i][3]<=cap));
+}
+el('filter').oninput=filter;
+new MutationObserver(filter).observe(el('cards'),{childList:true});
+el('create').onsubmit=e=>{
+ e.preventDefault();
+ const f=Object.fromEntries(new FormData(e.target));
+ if(f.end<f.start){alert('返回日期应在出发日期之后');return}
+ const city=f.city.trim(), title=f.title.trim();
+ if(!city||!title)return;
+ if(trips.some(t=>t[0]===city)){alert('演示中每个目的地开放一个旅行团');return}
+ const trip=[esc(city),esc(title),f.start+' 至 '+f.end,+f.budget,0,+f.count,trips[0][6]];
+ state.groups.push(trip);trips.push(trip);joined.push(trip[0]);
+ localStorage.setItem('triptogether.joined',JSON.stringify(joined));save();render();e.target.reset();
+};
+el('mine').insertAdjacentHTML('beforeend','<h3>团队共识</h3><p>演示团队 · 成员意向与预算上限</p><div class="panel">小满（你） · 想拍毕业照 · ¥2,000<br>阿禾 · 偏爱自然风光 · ¥1,800<br>小岚 · 想尝试当地美食 · ¥1,600<br><strong>全员可接受上限 ¥'+Math.min(2000,1800,1600).toLocaleString()+'</strong></div><div id="votes"></div>');
+const ballots=[cities,['6月20–24日','6月22–26日','6月25–29日']];
+function vote(){
+ el('votes').innerHTML=ballots.map((choices,i)=>'<div class="panel"><strong>'+['目的地投票','出发时间投票'][i]+'</strong> <select aria-label="'+['目的地投票','出发时间投票'][i]+'" data-ballot="'+i+'">'+options(choices)+'</select><p>'+choices.map((c,j)=>esc(c)+' '+(Number(j===state.votes[i])+Number(j===0)+Number(j===1))+' 票').join(' · ')+'</p></div>').join('');
+ el('votes').querySelectorAll('select').forEach((s,i)=>s.value=state.votes[i]);
+}
+el('votes').onchange=e=>{state.votes[+e.target.dataset.ballot]=+e.target.value;save();vote()};vote();
+el('generate').innerHTML='<label>目的地 <select name="city">'+options(cities)+'</select></label><label>天数 <input name="days" type="number" value="3" min="1" max="14" required></label><label>人均预算 <input name="budget" type="number" value="1500" min="1" max="100000" required></label><button>生成行程</button>';
+el('generate').elements.city.value=state.city;
+function itinerary(){
+ el('days').innerHTML='<p>预计人均 <strong>¥'+state.days.reduce((a,d)=>a+d[1],0)+'</strong></p>'+state.days.map(([title,cost],i)=>'<div class="panel day"><strong>Day '+(i+1)+'</strong><label>安排 <input data-i="'+i+'" data-field="0" value="'+esc(title)+'"></label><label>费用 <input type="number" min="0" data-i="'+i+'" data-field="1" value="'+cost+'"></label><button data-remove="'+i+'">删除</button></div>').join('');
+}
+el('generate').onsubmit=e=>{
+ e.preventDefault();const f=new FormData(e.target), n=+f.get('days'), budget=+f.get('budget');
+ state.city=+f.get('city');
+ state.days=Array.from({length:n},(_,i)=>[routes[state.city][i]||'自由活动与城市探索',Math.floor(budget/n)+(i<budget%n?1:0)]);
+ save();itinerary();
+};
+el('days').onchange=e=>{const {i,field}=e.target.dataset;if(i===undefined)return;state.days[i][field]=field==='1'?Math.max(0,Number(e.target.value)||0):e.target.value;save();itinerary()};
+el('days').onclick=e=>{const i=e.target.dataset.remove;if(i!==undefined){state.days.splice(+i,1);save();itinerary()}};
+el('add-day').onclick=()=>{state.days.push(['自由活动',0]);save();itinerary()};itinerary();
+el('expense').innerHTML='<label>金额 <input name="amount" type="number" min=".01" max="1000000" step=".01" required></label><label>类别 <select name="category"><option>餐饮</option><option>住宿</option><option>交通</option><option>门票</option><option>其他</option></select></label><label>付款人 <select name="payer">'+options(names)+'</select></label><fieldset><legend>分摊成员</legend>'+names.map((n,i)=>'<label><input type="checkbox" name="member" value="'+i+'" checked> '+n+'</label>').join(' ')+'</fieldset><button>添加消费</button>';
+function ledger(){
+ const net=names.map(()=>0);
+ let total=0;
+ for(const [c,,payer,members] of state.expenses){
+  total+=c;net[payer]+=c;
+  members.forEach((i,j)=>net[i]-=Math.floor(c/members.length)+Number(j<c%members.length));
+ }
+ const owing=net.map((x,i)=>[-x,i]).filter(([x])=>x>0), receiving=net.map((x,i)=>[x,i]).filter(([x])=>x>0), transfers=[];
+ let a=0,b=0;
+ while(a<owing.length&&b<receiving.length){
+  const from=owing[a],to=receiving[b],amount=Math.min(from[0],to[0]);
+  transfers.push(names[from[1]]+' 向 '+names[to[1]]+' 支付 '+money(amount));
+  from[0]-=amount;to[0]-=amount;if(!from[0])a++;if(!to[0])b++;
+ }
+ el('balances').innerHTML='<div class="panel"><strong>总支出 '+money(total)+' · 人均 '+money(total/names.length)+'</strong><p>'+net.map((x,i)=>names[i]+(x>0?' 应收 ':x<0?' 应付 ':' 已结清 ')+money(Math.abs(x))).join(' · ')+'</p><h3>结算建议</h3>'+ (transfers.length?'<ul>'+transfers.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p>当前无需转账</p>')+'</div><div class="panel"><h3>消费明细</h3>'+state.expenses.map(([c,cat,pay,shares])=>'<p>'+esc(cat)+' · '+money(c)+' · '+names[pay]+'垫付 · '+shares.map(i=>names[i]).join('、')+'分摊</p>').join('')+'</div>';
+}
+el('expense').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),members=f.getAll('member').map(Number);if(!members.length){alert('请选择至少一位分摊成员');return}state.expenses.push([Math.round(+f.get('amount')*100),f.get('category'),+f.get('payer'),members]);save();ledger();e.target.reset()};ledger();
+</script>
+</html>
